@@ -43,6 +43,20 @@ npm run dev
 
 Buka http://127.0.0.1:8000.
 
+## Pengujian
+
+```bash
+php artisan test
+```
+
+Test memakai SQLite in-memory sehingga tidak mengubah `database/database.sqlite`. Daftar kasus uji ada di [docs/qa/test-plan.md](docs/qa/test-plan.md).
+
+## Dokumentasi
+
+- [Database: ERD, kamus data, index](docs/database/README.md)
+- [Test plan](docs/qa/test-plan.md)
+- [Laporan temuan QA](docs/qa/bug-report.md)
+
 ## Akun demo
 
 | Peran | Email | Password |

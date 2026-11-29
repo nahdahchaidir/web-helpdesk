@@ -1,0 +1,132 @@
+# Test Plan: Helpdesk Pengaduan Layanan
+
+## 1. Ruang lingkup
+
+| Area | Diuji |
+|---|---|
+| Autentikasi | registrasi, login, logout, reset & ubah password, verifikasi email |
+| Tiket | buat, lihat, ubah, hapus, pencarian, filter, paginasi, ubah status |
+| Tanggapan | kirim, tampil, hapus, validasi, escape HTML |
+| Kategori | lihat, tambah, ubah nama, hapus (dengan aturan dipakai tiket) |
+| Dashboard | ringkasan jumlah per status, tiket terbaru |
+| Hak akses | pemisahan pelapor dan petugas di semua fitur di atas |
+| Database | struktur tabel, constraint, index, foreign key, migration, seeder |
+
+Di luar ruang lingkup: halaman profil (lihat BUG-01), uji beban, dan uji lintas browser otomatis.
+
+## 2. Peran pengguna
+
+| Peran | Hak |
+|---|---|
+| Tamu | hanya halaman login, registrasi, lupa password |
+| Pelapor | membuat tiket; melihat, mengubah, menghapus, dan menanggapi **tiket miliknya sendiri** |
+| Petugas | semua tiket, ubah status, hapus tanggapan, kelola kategori |
+
+## 3. Cara menjalankan
+
+```bash
+php artisan test                         # semua test
+php artisan test --filter=TicketTest     # satu kelas
+php artisan test tests/Feature/Database  # hanya test database
+```
+
+Test memakai SQLite in-memory (`phpunit.xml`), jadi **tidak menyentuh** `database/database.sqlite`.
+
+## 4. Kasus uji otomatis
+
+### Database (`tests/Feature/Database`)
+| ID | Kasus | Test |
+|---|---|---|
+| DB-01 | Semua tabel helpdesk punya kolom yang diharapkan | `SchemaTest::test_helpdesk_tables_have_expected_columns` |
+| DB-02 | Nilai default: role `pelapor`, color `slate`, priority `sedang` | `SchemaTest::test_default_values` |
+| DB-03 | Migration mengisi 4 status standar | `SchemaTest::test_ticket_statuses_are_seeded_by_migration` |
+| DB-04 | Index query tersedia | `SchemaTest::test_query_indexes_exist` |
+| DB-05 | Unique: email, nama kategori, nama status, kode tiket | `SchemaTest::test_unique_constraints`, `test_ticket_code_must_be_unique`, `test_status_name_must_be_unique` |
+| DB-06 | Relasi Eloquent antar model | `RelationshipTest::test_ticket_relations` |
+| DB-07 | Tanggapan urut dari yang terlama | `RelationshipTest::test_replies_are_ordered_oldest_first` |
+| DB-08 | Hapus tiket ikut menghapus tanggapan | `RelationshipTest::test_deleting_ticket_cascades_to_replies` |
+| DB-09 | Hapus user ikut menghapus tiket & tanggapannya | `RelationshipTest::test_deleting_user_cascades_to_their_tickets_and_replies` |
+| DB-10 | Kategori/status yang dipakai tidak bisa dihapus (FK) | `RelationshipTest::test_category_in_use_cannot_be_deleted_at_database_level`, `test_status_in_use_cannot_be_deleted_at_database_level` |
+| DB-11 | FK ke data yang tidak ada ditolak | `RelationshipTest::test_ticket_requires_existing_foreign_keys` |
+| DB-12 | Seeder demo menghasilkan data yang benar tanpa status ganda | `SeederTest::test_demo_seeder_creates_expected_data` |
+| DB-13 | Akun demo bisa login | `SeederTest::test_demo_accounts_can_log_in` |
+
+### Tiket (`tests/Feature/TicketTest.php`)
+| ID | Kasus | Test |
+|---|---|---|
+| TK-01 | Tamu diarahkan ke login | `test_guest_is_redirected_to_login` |
+| TK-02 | Halaman daftar, buat, detail, edit tampil | `test_ticket_pages_render` |
+| TK-03 | Pelapor membuat tiket: status Baru, kode `TKT-yymmdd-XXXX`, pemilik benar | `test_pelapor_can_create_ticket` |
+| TK-04 | `user_id`, `status_id`, `code` dari request diabaikan | `test_user_id_and_status_from_request_are_ignored_on_create` |
+| TK-05 | Validasi: wajib, judul ≤ 120, deskripsi ≥ 10, kategori ada, prioritas valid | `test_create_validation` |
+| TK-06 | Pelapor mengubah tiket sendiri | `test_pelapor_can_update_own_ticket` |
+| TK-07 | Pelapor tidak bisa mengubah status | `test_pelapor_cannot_change_status` |
+| TK-08 | Petugas mengubah status lewat form detail | `test_petugas_can_change_status` |
+| TK-09 | Status yang tidak ada ditolak | `test_petugas_cannot_set_unknown_status` |
+| TK-10 | Pelapor menghapus tiket sendiri | `test_pelapor_can_delete_own_ticket` |
+| TK-11 | Cari berdasarkan judul & kode | `test_search_by_subject_and_code` |
+| TK-12 | Filter status & kategori | `test_filter_by_status_and_category` |
+| TK-13 | Paginasi 10 per halaman | `test_index_is_paginated_by_ten` |
+
+### Hak akses (`tests/Feature/AuthorizationTest.php`)
+| ID | Kasus | Test |
+|---|---|---|
+| HA-01 | Pelapor hanya melihat tiket sendiri di daftar | `test_pelapor_only_sees_own_tickets_in_list` |
+| HA-02 | Petugas melihat semua tiket | `test_petugas_sees_all_tickets` |
+| HA-03 | Pelapor mendapat 403 untuk lihat/edit/ubah/hapus/tanggapi tiket orang lain | `test_pelapor_cannot_access_other_users_ticket` |
+| HA-04 | Petugas bisa membuka, mengedit, menghapus tiket siapa pun | `test_petugas_can_access_any_ticket` |
+| HA-05 | Pelapor mendapat 403 di semua aksi kategori | `test_pelapor_cannot_manage_categories` |
+| HA-06 | Pelapor tidak bisa menghapus tanggapan | `test_pelapor_cannot_delete_replies` |
+| HA-07 | Tiket yang tidak ada → 404 | `test_nonexistent_ticket_returns_404` |
+| HA-08 | Registrasi dengan `role=petugas` tetap jadi pelapor | `Auth\RegistrationTest::test_new_users_are_always_registered_as_pelapor` |
+
+### Tanggapan (`tests/Feature/ReplyTest.php`)
+| ID | Kasus | Test |
+|---|---|---|
+| TG-01 | Pelapor menanggapi tiket sendiri | `test_pelapor_can_reply_to_own_ticket` |
+| TG-02 | Petugas menanggapi tiket siapa pun | `test_petugas_can_reply_to_any_ticket` |
+| TG-03 | Tanggapan tampil dengan label "(Petugas)" | `test_reply_appears_on_ticket_page` |
+| TG-04 | Validasi: wajib, ≤ 2000 karakter | `test_reply_validation` |
+| TG-05 | Isi HTML di-escape (anti XSS) | `test_reply_body_is_escaped` |
+| TG-06 | Petugas menghapus tanggapan | `test_petugas_can_delete_reply` |
+
+### Kategori (`tests/Feature/CategoryTest.php`)
+| ID | Kasus | Test |
+|---|---|---|
+| KT-01 | Petugas melihat daftar kategori | `test_petugas_can_view_categories` |
+| KT-02 | Petugas menambah kategori | `test_petugas_can_create_category` |
+| KT-03 | Validasi: wajib, unik, ≤ 60 karakter | `test_category_name_is_required_unique_and_max_60` |
+| KT-04 | Ubah nama (nama sama tidak dianggap duplikat) | `test_petugas_can_rename_category` |
+| KT-05 | Tidak bisa ganti ke nama yang sudah ada | `test_cannot_rename_to_existing_name` |
+| KT-06 | Hapus kategori yang tidak dipakai | `test_petugas_can_delete_unused_category` |
+| KT-07 | Kategori yang dipakai tiket tidak terhapus, muncul pesan error | `test_category_in_use_is_not_deleted` |
+
+### Dashboard (`tests/Feature/DashboardTest.php`)
+| ID | Kasus | Test |
+|---|---|---|
+| DS-01 | Tamu diarahkan ke login | `test_guest_is_redirected_to_login` |
+| DS-02 | Pelapor: jumlah per status hanya dari tiket sendiri | `test_pelapor_dashboard_counts_only_own_tickets` |
+| DS-03 | Petugas: jumlah semua tiket, maksimal 6 tiket terbaru | `test_petugas_dashboard_counts_all_tickets` |
+
+## 5. Kasus uji manual (tampilan)
+
+Dijalankan di browser dengan data demo (`php artisan migrate:fresh --seed`).
+
+| ID | Langkah | Hasil yang diharapkan | Hasil |
+|---|---|---|---|
+| M-01 | Login sebagai `user@contoh.test`, buka Dashboard | Kartu jumlah per status tampil, klik kartu membuka daftar tiket terfilter | ☐ |
+| M-02 | Buat tiket tanpa mengisi apa pun | Pesan error muncul di bawah setiap field, isian lama tidak hilang | ☐ |
+| M-03 | Klik "Hapus" pada tiket | Muncul dialog konfirmasi; "Batal" tidak menghapus | ☐ |
+| M-04 | Login petugas, ubah status tiket di halaman detail | Badge status berubah warna, pesan "Tiket diperbarui." tampil | ☐ |
+| M-05 | Login petugas, hapus kategori yang masih dipakai | Pesan "Kategori masih dipakai tiket." tampil | ☐ |
+| M-06 | Buka aplikasi di lebar layar ponsel (≈ 375 px) | Menu, tabel tiket, dan form tetap terbaca tanpa scroll horizontal | ☐ |
+| M-07 | Daftar tiket dengan > 10 tiket, pindah ke halaman 2 sambil memakai filter | Filter tetap terbawa di halaman 2 | ☐ |
+| M-08 | Logout lalu tekan tombol Back di browser | Halaman yang butuh login tidak bisa dipakai lagi | ☐ |
+
+## 6. Hasil terakhir
+
+| Tanggal | Total | Lulus | Dilewati | Gagal |
+|---|---|---|---|---|
+| 29 Nov 2026 | 78 | 73 | 5 (ProfileTest, BUG-01) | 0 |
+
+Selain itu, test diuji balik dengan sengaja merusak kode aplikasi (filter tiket pelapor, cek pemilik tiket, aturan ubah status, migration status, cek kategori dipakai). Setiap kerusakan membuat test terkait gagal, jadi test benar-benar menjaga perilaku tersebut.
