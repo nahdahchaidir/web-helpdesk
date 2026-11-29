@@ -8,9 +8,9 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach ([['Baru', 'blue'], ['Diproses', 'amber'], ['Selesai', 'green'], ['Ditutup', 'slate']] as [$n, $c]) {
-            Status::create(['name' => $n, 'color' => $c]);
-        }
+        // Status sudah diisi oleh migration (data referensi); seeder hanya memastikan ada.
+        $statuses = collect([['Baru', 'blue'], ['Diproses', 'amber'], ['Selesai', 'green'], ['Ditutup', 'slate']])
+            ->map(fn ($s) => Status::firstOrCreate(['name' => $s[0]], ['color' => $s[1]]));
         $cats = collect(['Akademik', 'Fasilitas', 'Jaringan & Internet', 'Administrasi', 'Keuangan'])
             ->map(fn ($n) => Category::create(['name' => $n]));
 
@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
                 'code' => 'TKT-2611-'.str_pad($i + 1, 4, '0', STR_PAD_LEFT),
                 'user_id' => $users[$i % 3]->id,
                 'category_id' => $cats[$i % 5]->id,
-                'status_id' => ($i % 4) + 1,
+                'status_id' => $statuses[$i % 4]->id,
                 'subject' => $s,
                 'description' => "Mohon bantuan penanganan: {$s}. Masalah ini sudah berlangsung beberapa hari dan mengganggu aktivitas.",
                 'priority' => ['rendah', 'sedang', 'tinggi'][$i % 3],
