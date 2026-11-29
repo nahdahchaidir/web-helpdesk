@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -27,5 +28,18 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_new_users_are_always_registered_as_pelapor(): void
+    {
+        $this->post('/register', [
+            'name' => 'Penyusup',
+            'email' => 'penyusup@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => 'petugas',
+        ]);
+
+        $this->assertSame('pelapor', User::where('email', 'penyusup@example.com')->value('role'));
     }
 }
