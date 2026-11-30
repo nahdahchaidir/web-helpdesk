@@ -81,13 +81,13 @@ class ProfileTest extends TestCase
         $this->assertSame('petugas', $petugas->fresh()->role);
     }
 
-    public function test_user_can_delete_their_account(): void
+    public function test_account_cannot_be_deleted_from_the_application(): void
     {
-        $this->markTestSkipped('Account deletion is disabled because it cascades to tickets and replies.');
-    }
+        // Hapus akun sengaja tidak disediakan karena akan ikut menghapus tiket dan tanggapan (R-02).
+        $user = User::factory()->create();
 
-    public function test_correct_password_must_be_provided_to_delete_account(): void
-    {
-        $this->markTestSkipped('Account deletion is disabled because it cascades to tickets and replies.');
+        $this->actingAs($user)->delete('/profile', ['password' => 'password'])->assertMethodNotAllowed();
+
+        $this->assertModelExists($user);
     }
 }

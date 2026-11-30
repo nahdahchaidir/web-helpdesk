@@ -8,7 +8,8 @@ Aplikasi helpdesk untuk pelapor membuat tiket dan petugas menanggapi serta menge
 
 - Registrasi, login, dan logout
 - Dashboard ringkasan tiket milik sendiri
-- Membuat pengaduan serta melihat, mencari, memfilter, mengubah, dan menghapus tiket milik sendiri
+- Membuat pengaduan serta melihat, mencari, dan memfilter tiket milik sendiri
+- Mengubah atau menghapus tiket selama statusnya masih **Baru**; setelah ditangani petugas, tiket hanya dapat ditanggapi
 - Melihat riwayat tanggapan dan membalas tiket sendiri
 - Melihat dan memperbarui profil
 
@@ -22,7 +23,7 @@ Aplikasi helpdesk untuk pelapor membuat tiket dan petugas menanggapi serta menge
 - Mengubah status tiket, membalas tiket, dan mengelola kategori
 - Melihat dan memperbarui profil
 
-Pembuatan pengaduan hanya tersedia untuk pelapor. Pengguna hanya dapat melihat tiket miliknya sendiri; petugas dapat melihat semua tiket.
+Pembuatan pengaduan hanya tersedia untuk pelapor. Antarmuka, pesan validasi, dan halaman error menggunakan bahasa Indonesia. Pengguna hanya dapat melihat tiket miliknya sendiri; petugas dapat melihat semua tiket.
 
 ### Status tiket
 
@@ -73,7 +74,7 @@ Buka http://127.0.0.1:8000.
 php artisan test
 ```
 
-Test memakai SQLite in-memory sehingga tidak mengubah `database/database.sqlite`. Daftar kasus uji ada di [docs/qa/test-plan.md](docs/qa/test-plan.md).
+Test memakai SQLite in-memory sehingga tidak mengubah `database/database.sqlite`. Test juga dijalankan otomatis oleh GitHub Actions (`.github/workflows/tests.yml`) setiap ada push ke `main` dan setiap Pull Request. Daftar kasus uji ada di [docs/qa/test-plan.md](docs/qa/test-plan.md).
 
 ## Dokumentasi
 
@@ -87,5 +88,7 @@ Test memakai SQLite in-memory sehingga tidak mengubah `database/database.sqlite`
 |---|---|---|
 | Petugas | petugas@contoh.test | password |
 | Pelapor | user@contoh.test | password |
+
+Jika `.env` dibuat sebelum pembaruan ini, ubah `APP_NAME=Helpdesk` dan `APP_LOCALE=id` agar nama aplikasi dan bahasa Indonesia aktif.
 
 Database SQLite lokal, file `.env`, dependency terpasang, dan hasil build tidak disimpan di Git.

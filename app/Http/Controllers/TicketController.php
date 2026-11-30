@@ -19,6 +19,20 @@ class TicketController extends Controller
         abort_unless($this->staff() || $t->user_id === auth()->id(), 403);
     }
 
+    private function guardModify(Ticket $t): void
+    {
+        $this->guard($t);
+        abort_unless($t->canBeModifiedBy(auth()->user()), 403, 'Tiket yang sudah ditangani petugas tidak dapat diubah atau dihapus.');
+    }
+
+    /**
+     * Karakter % dan _ dari kotak pencarian diperlakukan sebagai teks biasa, bukan wildcard SQL.
+     */
+    private function like(string $term): string
+    {
+        return '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
+    }
+
     private function rules(): array
     {
         return [
@@ -43,9 +57,9 @@ class TicketController extends Controller
         $tickets = Ticket::with(['status', 'category', 'user'])
             ->when(! $staff, fn ($q) => $q->where('user_id', auth()->id()))
             ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($search) => $search
-                ->where('subject', 'like', "%{$term}%")
-                ->orWhere('code', 'like', "%{$term}%")
-                ->when($staff, fn ($search) => $search->orWhereHas('user', fn ($user) => $user->where('name', 'like', "%{$term}%")))))
+                ->whereRaw("subject like ? escape '\\'", [$this->like($term)])
+                ->orWhereRaw("code like ? escape '\\'", [$this->like($term)])
+                ->when($staff, fn ($search) => $search->orWhereHas('user', fn ($user) => $user->whereRaw("name like ? escape '\\'", [$this->like($term)])))))
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status_id', $status))
             ->when($filters['category'] ?? null, fn ($q, $category) => $q->where('category_id', $category))
             ->when($staff && isset($filters['date_from']), fn ($q) => $q->whereDate('created_at', '>=', $filters['date_from']))
@@ -66,7 +80,7 @@ class TicketController extends Controller
         $ticket = Ticket::create($data + [
             'user_id' => auth()->id(),
             'status_id' => Status::where('name', 'Baru')->value('id'),
-            'code' => 'TKT-'.now()->format('ymd').'-'.strtoupper(str()->random(4)),
+            'code' => Ticket::generateCode(),
         ]);
 
         return redirect()->route('tickets.show', $ticket)->with('ok', 'Tiket berhasil dikirim.');
@@ -84,14 +98,14 @@ class TicketController extends Controller
 
     public function edit(Ticket $ticket)
     {
-        $this->guard($ticket);
+        $this->guardModify($ticket);
 
         return view('tickets.edit', ['ticket' => $ticket, 'categories' => Category::all()]);
     }
 
     public function update(Request $r, Ticket $ticket)
     {
-        $this->guard($ticket);
+        $this->guardModify($ticket);
         $rules = $this->rules();
         if ($this->staff()) {
             $rules['status_id'] = 'sometimes|exists:statuses,id';
@@ -103,7 +117,7 @@ class TicketController extends Controller
 
     public function destroy(Ticket $ticket)
     {
-        $this->guard($ticket);
+        $this->guardModify($ticket);
         $ticket->delete();
 
         return redirect()->route('tickets.index')->with('ok', 'Tiket dihapus.');

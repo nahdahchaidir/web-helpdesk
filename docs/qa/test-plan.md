@@ -121,6 +121,28 @@ Test memakai SQLite in-memory (`phpunit.xml`), jadi **tidak menyentuh** `databas
 | PF-01 | Tamu diarahkan ke login | `test_guest_is_redirected_from_profile` |
 | PF-02 | Pelapor melihat dan memperbarui profil | `test_profile_page_is_displayed`, `test_profile_information_can_be_updated` |
 | PF-03 | Petugas memperbarui profil tanpa mengubah role | `test_petugas_can_update_their_profile_without_changing_their_role` |
+| PF-04 | Akun tidak dapat dihapus dari aplikasi | `test_account_cannot_be_deleted_from_the_application` |
+
+### Penguncian tiket dan pencarian (`tests/Feature/TicketLockTest.php`)
+| ID | Kasus | Test |
+|---|---|---|
+| KC-01 | Pelapor dapat mengubah tiket berstatus Baru | `test_pelapor_can_modify_ticket_while_status_is_baru` |
+| KC-02 | Pelapor mendapat 403 saat mengubah/menghapus tiket Diproses, Selesai, atau Ditutup; tombol Edit/Hapus tidak tampil | `test_pelapor_cannot_modify_ticket_after_it_is_handled` |
+| KC-03 | Pelapor tetap dapat menanggapi tiket yang sudah ditangani | `test_pelapor_can_still_reply_to_handled_ticket` |
+| KC-04 | Petugas dapat mengubah dan menghapus tiket apa pun | `test_petugas_can_modify_any_ticket_regardless_of_status` |
+| KC-05 | Kunci mengikuti perubahan status | `test_status_lock_follows_status_changes` |
+| KC-06 | Kode tiket dibuat ulang bila sudah dipakai | `test_generated_ticket_code_skips_codes_already_in_use` |
+| KC-07 | `%` dan `_` di pencarian dianggap teks biasa | `test_search_treats_percent_and_underscore_as_plain_text` |
+
+### Bahasa dan halaman error (`tests/Feature/LocalizationTest.php`)
+| ID | Kasus | Test |
+|---|---|---|
+| LO-01 | Bahasa aplikasi `id` dan nama aplikasi Helpdesk | `test_app_uses_indonesian_and_helpdesk_name` |
+| LO-02 | Pesan validasi berbahasa Indonesia | `test_validation_messages_are_in_indonesian` |
+| LO-03 | Pesan login gagal berbahasa Indonesia | `test_failed_login_message_is_in_indonesian` |
+| LO-04 | Keterangan waktu "1 hari yang lalu" | `test_relative_time_is_in_indonesian` |
+| LO-05 | Halaman lupa kata sandi berbahasa Indonesia | `test_forgot_password_page_is_in_indonesian` |
+| LO-06 | Halaman 403 dan 404 berbahasa Indonesia | `test_error_pages_are_in_indonesian` |
 
 ## 5. Kasus uji manual (tampilan)
 
@@ -130,7 +152,7 @@ Dijalankan di browser dengan data demo (`php artisan migrate:fresh --seed`).
 |---|---|---|---|
 | M-01 | Login sebagai `user@contoh.test`, buka Dashboard | Kartu jumlah per status tampil, klik kartu membuka daftar tiket terfilter | ☐ |
 | M-02 | Buat tiket tanpa mengisi apa pun | Pesan error muncul di bawah setiap field, isian lama tidak hilang | ☐ |
-| M-03 | Klik "Hapus" pada tiket | Muncul dialog konfirmasi; "Batal" tidak menghapus | ☐ |
+| M-03 | Klik "Hapus" pada tiket berstatus Baru | Muncul dialog konfirmasi; "Batal" tidak menghapus | ☐ |
 | M-04 | Login petugas, ubah status tiket di halaman detail | Badge status berubah warna, pesan "Tiket diperbarui." tampil | ☐ |
 | M-05 | Login petugas, hapus kategori yang masih dipakai | Pesan "Kategori masih dipakai tiket." tampil | ☐ |
 | M-06 | Buka aplikasi di lebar layar ponsel (≈ 375 px) | Menu, tabel tiket, dan form tetap terbaca tanpa scroll horizontal | ☐ |
@@ -142,5 +164,6 @@ Dijalankan di browser dengan data demo (`php artisan migrate:fresh --seed`).
 | Tanggal | Total | Lulus | Dilewati | Gagal |
 |---|---|---|---|---|
 | 30 Nov 2026 | 86 | 84 | 2 (penghapusan akun dinonaktifkan) | 0 |
+| 30 Nov 2026 (penyempurnaan) | 98 | 98 | 0 | 0 |
 
-Selain itu, test diuji balik dengan sengaja merusak kode aplikasi (filter tiket pelapor, cek pemilik tiket, aturan ubah status, migration status, cek kategori dipakai). Setiap kerusakan membuat test terkait gagal, jadi test benar-benar menjaga perilaku tersebut.
+Selain itu, test diuji balik dengan sengaja merusak kode aplikasi (filter tiket pelapor, cek pemilik tiket, aturan ubah status, migration status, cek kategori dipakai, kunci tiket, escape pencarian, bahasa aplikasi). Setiap kerusakan membuat test terkait gagal, jadi test benar-benar menjaga perilaku tersebut.
