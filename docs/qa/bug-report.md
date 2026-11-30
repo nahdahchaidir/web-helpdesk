@@ -4,7 +4,7 @@ Tingkat: **Tinggi** = fitur utama gagal · **Sedang** = fitur tidak bisa dipakai
 
 | ID | Judul | Tingkat | Status |
 |---|---|---|---|
-| BUG-01 | Halaman profil tidak bisa diakses | Sedang | Terbuka (butuh keputusan tim) |
+| BUG-01 | Halaman profil tidak bisa diakses | Sedang | Diperbaiki |
 | BUG-02 | Tiket gagal dibuat jika database hanya di-migrate tanpa seed | Tinggi | Diperbaiki |
 | BUG-03 | Seeder memakai id status yang ditulis langsung | Rendah | Diperbaiki |
 | BUG-04 | `ExampleTest` selalu gagal | Rendah | Diperbaiki |
@@ -13,24 +13,11 @@ Tingkat: **Tinggi** = fitur utama gagal · **Sedang** = fitur tidak bisa dipakai
 ---
 
 ## BUG-01: Halaman profil tidak bisa diakses
-**Tingkat:** Sedang · **Status:** Terbuka
+**Tingkat:** Sedang · **Status:** Diperbaiki
 
-**Temuan:** `ProfileController`, view `resources/views/profile/*`, dan `ProfileTest` ada, tetapi route `profile.edit`, `profile.update`, `profile.destroy` tidak didaftarkan di `routes/web.php`. File `layouts/navigation.blade.php` (satu-satunya yang menautkan profil) juga tidak dipakai oleh layout aplikasi.
+**Temuan:** `ProfileController`, view `resources/views/profile/*`, dan `ProfileTest` sudah tersedia, tetapi route profil tidak didaftarkan di `routes/web.php` dan layout aplikasi tidak menautkan halaman profil.
 
-**Langkah reproduksi:** login lalu buka `/profile`.
-**Hasil:** 404 Not Found. **Seharusnya:** halaman profil tampil, atau fiturnya memang tidak ada.
-
-**Rekomendasi:** pilih salah satu:
-1. Fitur profil dipakai: tambahkan di grup `auth` pada `routes/web.php`
-   ```php
-   Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-   Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-   Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-   ```
-   lalu tambahkan tautan "Profil" di `layouts/app.blade.php`. Perhatikan catatan R-02 sebelum mengaktifkan hapus akun.
-2. Fitur profil tidak dipakai: hapus `ProfileController`, `ProfileUpdateRequest`, `resources/views/profile`, `layouts/navigation.blade.php`, dan `tests/Feature/ProfileTest.php`.
-
-Sementara itu `ProfileTest` ditandai *skipped* agar hasil test tidak merah.
+**Perbaikan:** route `profile.edit` dan `profile.update` kini tersedia untuk kedua role, halaman profil ditautkan dari sidebar, dan pengujian profil dijalankan kembali. Penghapusan akun sengaja tidak diaktifkan karena menghapus user juga menghapus tiket dan tanggapannya (lihat R-02).
 
 ## BUG-02: Tiket gagal dibuat jika database hanya di-migrate tanpa seed
 **Tingkat:** Tinggi · **Status:** Diperbaiki
@@ -64,7 +51,7 @@ SQLite tidak membuat index otomatis untuk kolom FK, sehingga filter, hitungan da
 | ID | Temuan | Saran |
 |---|---|---|
 | R-01 | Pelapor masih bisa mengubah dan menghapus tiket yang sudah **Selesai** atau **Ditutup**. | Kunci ubah/hapus untuk pelapor jika status bukan "Baru". |
-| R-02 | Menghapus user ikut menghapus semua tiket **dan tanggapannya** (cascade). Jika akun petugas dihapus, tanggapannya di tiket pelapor ikut hilang. Saat ini belum bisa terjadi lewat aplikasi karena halaman profil mati (BUG-01). | Ganti `replies.user_id` ke `nullOnDelete()` atau pakai soft delete untuk users. |
+| R-02 | Menghapus user ikut menghapus semua tiket **dan tanggapannya** (cascade). Jika akun petugas dihapus, tanggapannya di tiket pelapor ikut hilang. | Penghapusan akun tidak diekspos di halaman profil. Sebelum mengaktifkannya, pertimbangkan `nullOnDelete()` untuk `replies.user_id` atau soft delete untuk users. |
 | R-03 | Kode tiket hanya 4 karakter acak per hari; jika kebetulan kembar, insert gagal (500) karena kolom unik. Peluangnya kecil. | Ulangi pembuatan kode bila sudah dipakai, atau pakai nomor urut. |
 | R-04 | `role` dan `priority` disimpan sebagai string bebas; batasannya hanya ada di validasi aplikasi. | Konstanta/enum PHP di model. Mengubah kolom ke CHECK constraint di SQLite membutuhkan rebuild tabel, jadi sengaja belum dilakukan. |
 | R-05 | Karakter `%` dan `_` pada kotak pencarian dianggap wildcard SQL. | Escape kedua karakter sebelum dipakai di `LIKE`. |

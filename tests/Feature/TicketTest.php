@@ -57,6 +57,16 @@ class TicketTest extends TestCase
         $this->assertMatchesRegularExpression('/^TKT-\d{6}-[A-Z0-9]{4}$/', $ticket->code);
     }
 
+    public function test_petugas_cannot_access_ticket_creation(): void
+    {
+        $petugas = User::factory()->petugas()->create();
+
+        $this->actingAs($petugas)->get('/tickets/create')->assertForbidden();
+        $this->actingAs($petugas)->post('/tickets', $this->validPayload())->assertForbidden();
+
+        $this->assertDatabaseCount('tickets', 0);
+    }
+
     public function test_user_id_and_status_from_request_are_ignored_on_create(): void
     {
         $user = User::factory()->create();
@@ -159,6 +169,38 @@ class TicketTest extends TestCase
 
         $this->actingAs($petugas)->get('/tickets?q=wifi')->assertSee($wifi->subject)->assertDontSee($ac->subject);
         $this->actingAs($petugas)->get('/tickets?q=BBBB')->assertSee($ac->subject)->assertDontSee($wifi->subject);
+    }
+
+    public function test_petugas_can_search_tickets_by_reporter_name(): void
+    {
+        $petugas = User::factory()->petugas()->create();
+        $pelapor = User::factory()->create(['name' => 'Sari Lestari']);
+        $match = Ticket::factory()->for($pelapor)->create(['subject' => 'Perlu diperiksa']);
+        $otherReporter = User::factory()->create(['name' => 'Budi Santoso']);
+        $other = Ticket::factory()->for($otherReporter)->create(['subject' => 'Tiket lain']);
+
+        $this->actingAs($petugas)->get('/tickets?q=Sari')
+            ->assertOk()
+            ->assertSee($match->subject)
+            ->assertDontSee($other->subject);
+    }
+
+    public function test_petugas_can_filter_tickets_by_creation_date(): void
+    {
+        $petugas = User::factory()->petugas()->create();
+        $within = Ticket::factory()->create([
+            'subject' => 'Dibuat pada tanggal terpilih',
+            'created_at' => '2026-11-12 09:00:00',
+        ]);
+        $outside = Ticket::factory()->create([
+            'subject' => 'Dibuat di luar tanggal',
+            'created_at' => '2026-11-13 09:00:00',
+        ]);
+
+        $this->actingAs($petugas)->get('/tickets?date_from=2026-11-12&date_to=2026-11-12')
+            ->assertOk()
+            ->assertSee($within->subject)
+            ->assertDontSee($outside->subject);
     }
 
     public function test_filter_by_status_and_category(): void

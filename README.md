@@ -4,10 +4,34 @@ Aplikasi helpdesk untuk pelapor membuat tiket dan petugas menanggapi serta menge
 
 ## Fitur
 
-- Registrasi, login, dan logout untuk petugas dan pelapor
-- Pembuatan, pencarian, pemfilteran, dan pengelolaan tiket
-- Pengelolaan kategori oleh petugas
-- Tanggapan tiket dan dashboard ringkasan
+### Pelapor
+
+- Registrasi, login, dan logout
+- Dashboard ringkasan tiket milik sendiri
+- Membuat pengaduan serta melihat, mencari, memfilter, mengubah, dan menghapus tiket milik sendiri
+- Melihat riwayat tanggapan dan membalas tiket sendiri
+- Melihat dan memperbarui profil
+
+### Petugas
+
+- Login dan logout
+- Dashboard ringkasan seluruh tiket
+- Melihat dan mengelola semua tiket, termasuk pencarian berdasarkan judul, kode, dan nama pelapor
+- Memfilter tiket berdasarkan status, kategori, dan tanggal pembuatan
+- Menangani tiket baru atau balasan pelapor dari menu **Tanggapan**
+- Mengubah status tiket, membalas tiket, dan mengelola kategori
+- Melihat dan memperbarui profil
+
+Pembuatan pengaduan hanya tersedia untuk pelapor. Pengguna hanya dapat melihat tiket miliknya sendiri; petugas dapat melihat semua tiket.
+
+### Status tiket
+
+| Status aplikasi | Makna |
+|---|---|
+| Baru | Open |
+| Diproses | In Progress |
+| Selesai | Resolved |
+| Ditutup | Closed |
 
 ## Teknologi
 

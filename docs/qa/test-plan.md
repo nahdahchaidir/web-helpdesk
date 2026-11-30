@@ -5,22 +5,23 @@
 | Area | Diuji |
 |---|---|
 | Autentikasi | registrasi, login, logout, reset & ubah password, verifikasi email |
-| Tiket | buat, lihat, ubah, hapus, pencarian, filter, paginasi, ubah status |
-| Tanggapan | kirim, tampil, hapus, validasi, escape HTML |
+| Tiket | buat khusus pelapor, lihat, ubah, hapus, pencarian, filter status/kategori/tanggal, paginasi, ubah status |
+| Tanggapan | kirim, tampil, hapus, validasi, escape HTML, inbox petugas |
 | Kategori | lihat, tambah, ubah nama, hapus (dengan aturan dipakai tiket) |
 | Dashboard | ringkasan jumlah per status, tiket terbaru |
+| Profil | lihat dan ubah informasi akun untuk kedua role |
 | Hak akses | pemisahan pelapor dan petugas di semua fitur di atas |
 | Database | struktur tabel, constraint, index, foreign key, migration, seeder |
 
-Di luar ruang lingkup: halaman profil (lihat BUG-01), uji beban, dan uji lintas browser otomatis.
+Di luar ruang lingkup: penghapusan akun (akan menghapus tiket dan tanggapan terkait), notifikasi, unggah bukti, uji beban, dan uji lintas browser otomatis.
 
 ## 2. Peran pengguna
 
 | Peran | Hak |
 |---|---|
 | Tamu | hanya halaman login, registrasi, lupa password |
-| Pelapor | membuat tiket; melihat, mengubah, menghapus, dan menanggapi **tiket miliknya sendiri** |
-| Petugas | semua tiket, ubah status, hapus tanggapan, kelola kategori |
+| Pelapor | membuat tiket; melihat, mengubah, menghapus, dan menanggapi **tiket miliknya sendiri**; mengelola profil |
+| Petugas | semua tiket, inbox tanggapan, ubah status, hapus tanggapan, kelola kategori, mengelola profil; tidak dapat membuat tiket |
 
 ## 3. Cara menjalankan
 
@@ -67,6 +68,9 @@ Test memakai SQLite in-memory (`phpunit.xml`), jadi **tidak menyentuh** `databas
 | TK-11 | Cari berdasarkan judul & kode | `test_search_by_subject_and_code` |
 | TK-12 | Filter status & kategori | `test_filter_by_status_and_category` |
 | TK-13 | Paginasi 10 per halaman | `test_index_is_paginated_by_ten` |
+| TK-14 | Petugas tidak dapat membuka atau mengirim form tiket | `test_petugas_cannot_access_ticket_creation` |
+| TK-15 | Petugas mencari berdasarkan nama pelapor | `test_petugas_can_search_tickets_by_reporter_name` |
+| TK-16 | Petugas memfilter berdasarkan tanggal pembuatan | `test_petugas_can_filter_tickets_by_creation_date` |
 
 ### Hak akses (`tests/Feature/AuthorizationTest.php`)
 | ID | Kasus | Test |
@@ -79,6 +83,7 @@ Test memakai SQLite in-memory (`phpunit.xml`), jadi **tidak menyentuh** `databas
 | HA-06 | Pelapor tidak bisa menghapus tanggapan | `test_pelapor_cannot_delete_replies` |
 | HA-07 | Tiket yang tidak ada → 404 | `test_nonexistent_ticket_returns_404` |
 | HA-08 | Registrasi dengan `role=petugas` tetap jadi pelapor | `Auth\RegistrationTest::test_new_users_are_always_registered_as_pelapor` |
+| HA-09 | Menu sesuai role: pelapor punya buat pengaduan; petugas punya semua tiket, tanggapan, kategori | `test_navigation_shows_only_features_for_the_current_role` |
 
 ### Tanggapan (`tests/Feature/ReplyTest.php`)
 | ID | Kasus | Test |
@@ -89,6 +94,8 @@ Test memakai SQLite in-memory (`phpunit.xml`), jadi **tidak menyentuh** `databas
 | TG-04 | Validasi: wajib, ≤ 2000 karakter | `test_reply_validation` |
 | TG-05 | Isi HTML di-escape (anti XSS) | `test_reply_body_is_escaped` |
 | TG-06 | Petugas menghapus tanggapan | `test_petugas_can_delete_reply` |
+| TG-07 | Inbox petugas menampilkan tiket baru dan balasan pelapor yang belum dijawab | `test_petugas_reply_inbox_shows_new_and_unanswered_reporter_replies` |
+| TG-08 | Pelapor tidak dapat membuka inbox petugas | `test_pelapor_cannot_view_staff_reply_inbox` |
 
 ### Kategori (`tests/Feature/CategoryTest.php`)
 | ID | Kasus | Test |
@@ -107,6 +114,13 @@ Test memakai SQLite in-memory (`phpunit.xml`), jadi **tidak menyentuh** `databas
 | DS-01 | Tamu diarahkan ke login | `test_guest_is_redirected_to_login` |
 | DS-02 | Pelapor: jumlah per status hanya dari tiket sendiri | `test_pelapor_dashboard_counts_only_own_tickets` |
 | DS-03 | Petugas: jumlah semua tiket, maksimal 6 tiket terbaru | `test_petugas_dashboard_counts_all_tickets` |
+
+### Profil (`tests/Feature/ProfileTest.php`)
+| ID | Kasus | Test |
+|---|---|---|
+| PF-01 | Tamu diarahkan ke login | `test_guest_is_redirected_from_profile` |
+| PF-02 | Pelapor melihat dan memperbarui profil | `test_profile_page_is_displayed`, `test_profile_information_can_be_updated` |
+| PF-03 | Petugas memperbarui profil tanpa mengubah role | `test_petugas_can_update_their_profile_without_changing_their_role` |
 
 ## 5. Kasus uji manual (tampilan)
 
@@ -127,6 +141,6 @@ Dijalankan di browser dengan data demo (`php artisan migrate:fresh --seed`).
 
 | Tanggal | Total | Lulus | Dilewati | Gagal |
 |---|---|---|---|---|
-| 29 Nov 2026 | 78 | 73 | 5 (ProfileTest, BUG-01) | 0 |
+| 30 Nov 2026 | 86 | 84 | 2 (penghapusan akun dinonaktifkan) | 0 |
 
 Selain itu, test diuji balik dengan sengaja merusak kode aplikasi (filter tiket pelapor, cek pemilik tiket, aturan ubah status, migration status, cek kategori dipakai). Setiap kerusakan membuat test terkait gagal, jadi test benar-benar menjaga perilaku tersebut.

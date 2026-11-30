@@ -62,12 +62,16 @@
     $staff  = auth()->user()->role === 'petugas';
     $navItems = [
         ['route' => 'dashboard',       'label' => 'Dashboard',   'pattern' => 'dashboard',    'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
-        ['route' => 'tickets.index',   'label' => 'Semua Tiket', 'pattern' => 'tickets.*',     'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'],
-        ['route' => 'tickets.create',  'label' => 'Buat Tiket',  'pattern' => 'tickets.create', 'icon' => 'M12 4v16m8-8H4'],
     ];
     if ($staff) {
+        $navItems[] = ['route' => 'tickets.index', 'label' => 'Semua Tiket', 'pattern' => 'tickets.*', 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'];
+        $navItems[] = ['route' => 'replies.index', 'label' => 'Tanggapan', 'pattern' => 'replies.index', 'icon' => 'M8 10h8m-8 4h5m-8 6l1.5-3H18a3 3 0 003-3V6a3 3 0 00-3-3H6a3 3 0 00-3 3v11a3 3 0 002 3z'];
         $navItems[] = ['route' => 'categories.index', 'label' => 'Kategori', 'pattern' => 'categories*', 'icon' => 'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z'];
+    } else {
+        $navItems[] = ['route' => 'tickets.create', 'label' => 'Buat Pengaduan', 'pattern' => 'tickets.create', 'icon' => 'M12 4v16m8-8H4'];
+        $navItems[] = ['route' => 'tickets.index', 'label' => 'Tiket Saya', 'pattern' => 'tickets.*', 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'];
     }
+    $navItems[] = ['route' => 'profile.edit', 'label' => 'Profil', 'pattern' => 'profile.*', 'icon' => 'M20 21a8 8 0 00-16 0m8-10a4 4 0 100-8 4 4 0 000 8z'];
 @endphp
 
 <div x-data="{ open: false }" class="min-h-screen lg:flex">

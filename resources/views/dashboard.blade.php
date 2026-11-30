@@ -1,3 +1,4 @@
+@php $staff = auth()->user()->role === 'petugas'; @endphp
 <x-app-layout>
     {{-- Page Header --}}
     <div class="mb-8 flex flex-wrap items-start justify-between gap-4">
@@ -6,15 +7,22 @@
             <h1 class="text-3xl font-extrabold text-slate-900 leading-tight">
                 Halo, {{ auth()->user()->name }} 👋
             </h1>
-            <p class="mt-1 text-sm text-slate-500">{{ now()->translatedFormat('l, d F Y') }} · Berikut ringkasan tiket Anda</p>
+            <p class="mt-1 text-sm text-slate-500">{{ now()->translatedFormat('l, d F Y') }} · {{ $staff ? 'Ringkasan seluruh tiket pengaduan' : 'Ringkasan tiket Anda' }}</p>
         </div>
-        <a href="{{ route('tickets.create') }}"
-           class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-teal-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-teal-200 transition hover:shadow-teal-300 hover:-translate-y-0.5 hover:from-teal-500 hover:to-teal-400 active:translate-y-0">
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-            </svg>
-            Buat Tiket Baru
-        </a>
+        @if ($staff)
+            <a href="{{ route('replies.index') }}"
+               class="inline-flex items-center gap-2 rounded-xl bg-slate-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700">
+                Lihat Tanggapan
+            </a>
+        @else
+            <a href="{{ route('tickets.create') }}"
+               class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-teal-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-teal-200 transition hover:shadow-teal-300 hover:-translate-y-0.5 hover:from-teal-500 hover:to-teal-400 active:translate-y-0">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                Buat Pengaduan
+            </a>
+        @endif
     </div>
 
     {{-- Stats Cards --}}
@@ -111,13 +119,15 @@
                         </svg>
                     </div>
                     <div>
-                        <p class="font-semibold text-slate-700">Belum ada tiket</p>
-                        <p class="mt-1 text-sm text-slate-400">Buat tiket pertama untuk memulai</p>
+                        <p class="font-semibold text-slate-700">{{ $staff ? 'Belum ada tiket masuk' : 'Belum ada tiket' }}</p>
+                        <p class="mt-1 text-sm text-slate-400">{{ $staff ? 'Pengaduan baru akan muncul di sini.' : 'Buat pengaduan pertama untuk memulai.' }}</p>
                     </div>
-                    <a href="{{ route('tickets.create') }}" class="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 transition">
-                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                        Buat Tiket
-                    </a>
+                    @unless ($staff)
+                        <a href="{{ route('tickets.create') }}" class="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 transition">
+                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            Buat Pengaduan
+                        </a>
+                    @endunless
                 </div>
             @endforelse
         </div>

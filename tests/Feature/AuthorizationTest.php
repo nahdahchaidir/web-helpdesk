@@ -37,6 +37,27 @@ class AuthorizationTest extends TestCase
         }
     }
 
+    public function test_navigation_shows_only_features_for_the_current_role(): void
+    {
+        $pelapor = User::factory()->create();
+        $reporterDashboard = $this->actingAs($pelapor)->get('/dashboard')->assertOk();
+
+        $reporterDashboard->assertSee(route('tickets.create'))
+            ->assertSee(route('tickets.index'))
+            ->assertSee(route('profile.edit'))
+            ->assertDontSee(route('categories.index'))
+            ->assertDontSee(route('replies.index'));
+
+        $petugas = User::factory()->petugas()->create();
+        $staffDashboard = $this->actingAs($petugas)->get('/dashboard')->assertOk();
+
+        $staffDashboard->assertSee(route('tickets.index'))
+            ->assertSee(route('replies.index'))
+            ->assertSee(route('categories.index'))
+            ->assertSee(route('profile.edit'))
+            ->assertDontSee(route('tickets.create'));
+    }
+
     public function test_pelapor_cannot_access_other_users_ticket(): void
     {
         $user = User::factory()->create();

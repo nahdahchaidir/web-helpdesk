@@ -10,16 +10,10 @@ class ProfileTest extends TestCase
 {
     use RefreshDatabase;
 
-    /**
-     * Route profil (profile.edit, profile.update, profile.destroy) tidak didaftarkan
-     * di routes/web.php dan layout aplikasi tidak menautkan halaman profil.
-     * Test dilewati sampai tim memutuskan fitur profil dipakai atau dihapus.
-     * Lihat docs/qa/bug-report.md (BUG-01).
-     */
-    protected function setUp(): void
+    public function test_guest_is_redirected_from_profile(): void
     {
-        parent::setUp();
-        $this->markTestSkipped('Fitur profil belum didaftarkan di routes/web.php (BUG-01).');
+        $this->get('/profile')->assertRedirect('/login');
+        $this->patch('/profile', [])->assertRedirect('/login');
     }
 
     public function test_profile_page_is_displayed(): void
@@ -73,39 +67,27 @@ class ProfileTest extends TestCase
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
 
+    public function test_petugas_can_update_their_profile_without_changing_their_role(): void
+    {
+        $petugas = User::factory()->petugas()->create();
+
+        $this->actingAs($petugas)->patch('/profile', [
+            'name' => 'Petugas Baru',
+            'email' => 'petugas-baru@example.com',
+        ])->assertSessionHasNoErrors()->assertRedirect('/profile');
+
+        $this->assertSame('Petugas Baru', $petugas->fresh()->name);
+        $this->assertSame('petugas-baru@example.com', $petugas->fresh()->email);
+        $this->assertSame('petugas', $petugas->fresh()->role);
+    }
+
     public function test_user_can_delete_their_account(): void
     {
-        $user = User::factory()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->delete('/profile', [
-                'password' => 'password',
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/');
-
-        $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->markTestSkipped('Account deletion is disabled because it cascades to tickets and replies.');
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void
     {
-        $user = User::factory()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->from('/profile')
-            ->delete('/profile', [
-                'password' => 'wrong-password',
-            ]);
-
-        $response
-            ->assertSessionHasErrorsIn('userDeletion', 'password')
-            ->assertRedirect('/profile');
-
-        $this->assertNotNull($user->fresh());
+        $this->markTestSkipped('Account deletion is disabled because it cascades to tickets and replies.');
     }
 }
