@@ -84,8 +84,8 @@
         <div class="divide-y divide-slate-50">
             @forelse ($recent as $t)
                 <a href="{{ route('tickets.show', $t) }}"
-                   class="group flex items-center justify-between gap-4 px-6 py-4 transition hover:bg-slate-50/80">
-                    <div class="flex items-center gap-4 min-w-0">
+                   class="group flex items-center justify-between gap-3 px-4 py-4 transition hover:bg-slate-50/80 sm:gap-4 sm:px-6">
+                    <div class="flex min-w-0 items-center gap-3 sm:gap-4">
                         {{-- Priority dot --}}
                         <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl
                             {{ $t->priority === 'tinggi' ? 'bg-red-50 text-red-500' : ($t->priority === 'sedang' ? 'bg-amber-50 text-amber-500' : 'bg-slate-100 text-slate-400') }}">
@@ -95,12 +95,12 @@
                         </div>
                         <div class="min-w-0">
                             <div class="truncate font-semibold text-slate-800 group-hover:text-teal-700 transition">{{ $t->subject }}</div>
-                            <div class="mt-0.5 flex items-center gap-2 text-xs text-slate-400">
-                                <span class="font-mono">{{ $t->code }}</span>
-                                <span>·</span>
-                                <span>{{ $t->user->name }}</span>
-                                <span>·</span>
-                                <span>{{ $t->created_at->diffForHumans() }}</span>
+                            <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400">
+                                <span class="whitespace-nowrap font-mono">{{ $t->code }}</span>
+                                <span aria-hidden="true">·</span>
+                                <span class="whitespace-nowrap">{{ $t->user->name }}</span>
+                                <span aria-hidden="true">·</span>
+                                <span class="whitespace-nowrap">{{ $t->created_at->diffForHumans() }}</span>
                             </div>
                         </div>
                     </div>
