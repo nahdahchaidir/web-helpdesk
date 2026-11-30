@@ -34,6 +34,12 @@ Pembuatan pengaduan hanya tersedia untuk pelapor. Antarmuka, pesan validasi, dan
 | Selesai | Resolved |
 | Ditutup | Closed |
 
+## Website online
+
+**https://helpdesk-production-8cce5b0b.up.railway.app**
+
+Login dengan akun demo di bagian bawah halaman ini.
+
 ## Teknologi
 
 - PHP 8.3+
@@ -75,6 +81,22 @@ php artisan test
 ```
 
 Test memakai SQLite in-memory sehingga tidak mengubah `database/database.sqlite`. Test juga dijalankan otomatis oleh GitHub Actions (`.github/workflows/tests.yml`) setiap ada push ke `main` dan setiap Pull Request. Daftar kasus uji ada di [docs/qa/test-plan.md](docs/qa/test-plan.md).
+
+## Deploy
+
+Aplikasi di-deploy ke [Railway](https://railway.com) memakai `Dockerfile` di root project:
+
+- Image dibangun dalam tiga tahap: dependensi Composer, build aset Vite, lalu aplikasi yang dijalankan FrankenPHP (PHP 8.4).
+- `docker/start.sh` dijalankan setiap container start: membuat database SQLite di volume jika belum ada, menjalankan migrasi, mengisi data demo hanya saat database pertama kali dibuat, lalu menyalakan server.
+- Database SQLite disimpan di volume Railway yang dipasang di `/data`, sehingga data tetap ada saat server restart atau di-deploy ulang.
+
+Variabel lingkungan di Railway: `APP_NAME=Helpdesk`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, `APP_URL`, `APP_LOCALE=id`, `DB_CONNECTION=sqlite`, `DB_DATABASE=/data/database.sqlite`, `SESSION_DRIVER=database`, `SESSION_SECURE_COOKIE=true`, `CACHE_STORE=database`, `QUEUE_CONNECTION=sync`, `MAIL_MAILER=log`, `LOG_CHANNEL=stderr`.
+
+Deploy ulang setelah ada perubahan:
+
+```bash
+railway up --service helpdesk
+```
 
 ## Dokumentasi
 
