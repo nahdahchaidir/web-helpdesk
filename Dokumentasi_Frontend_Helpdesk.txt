@@ -1,0 +1,169 @@
+DOKUMENTASI TAMBAHAN FRONTEND APLIKASI HELPDESK PENGADUAN LAYANAN
+
+Repository: https://github.com/nahdahchaidir/web-helpdesk.git
+
+1.  GAMBARAN UMUM FRONTEND
+
+Frontend merupakan bagian aplikasi yang berhubungan langsung dengan
+pengguna melalui browser. Pada aplikasi Helpdesk Pengaduan Layanan,
+frontend menyediakan halaman dan komponen antarmuka agar Pelapor dan
+Petugas dapat menggunakan fitur sistem, seperti melihat dashboard,
+mengelola tiket, membaca tanggapan, dan memperbarui profil.
+
+Project ini menggunakan Laravel sebagai framework utama. Berdasarkan
+konfigurasi package.json, aset frontend dikelola menggunakan Vite,
+Tailwind CSS, dan Alpine.js. Tampilan halaman Laravel umumnya disusun
+menggunakan template Blade pada folder resources/views.
+
+2.  TEKNOLOGI YANG DIGUNAKAN
+
+a.  HTML dan Blade Blade adalah template engine Laravel yang digunakan
+    untuk menyusun halaman. Blade memungkinkan tampilan menerima data
+    dari backend, menampilkan data dinamis, menggunakan kondisi, dan
+    membuat perulangan.
+
+b.  Tailwind CSS Tailwind CSS digunakan untuk mengatur desain antarmuka
+    melalui utility classes. Penggunaannya membantu mengatur warna,
+    ukuran teks, jarak, tata letak, dan responsivitas halaman.
+
+c.  Alpine.js Alpine.js digunakan untuk interaksi sederhana pada sisi
+    browser, misalnya membuka atau menutup elemen antarmuka, mengatur
+    menu, dan menangani interaksi komponen tanpa harus membuat aplikasi
+    JavaScript yang kompleks.
+
+d.  Vite Vite digunakan untuk menjalankan proses pengembangan dan
+    membangun aset frontend. Perintah npm run dev menjalankan server
+    pengembangan, sedangkan npm run build menghasilkan aset untuk
+    penggunaan produksi.
+
+3.  BAGIAN UTAMA ANTARMUKA
+
+A. Halaman Autentikasi Halaman autentikasi digunakan pengguna untuk
+masuk ke aplikasi. Pelapor juga memiliki fasilitas registrasi. Setelah
+berhasil login, pengguna diarahkan ke halaman sesuai perannya.
+
+B. Dashboard Pelapor Dashboard Pelapor menampilkan ringkasan tiket yang
+dimiliki oleh pengguna tersebut. Dari halaman ini, Pelapor dapat
+memantau pengaduan yang telah dibuat dan menuju fitur pengelolaan tiket.
+
+C. Halaman Tiket Pelapor Pelapor dapat membuat pengaduan baru serta
+melihat daftar tiket miliknya. Fitur yang tersedia mencakup pencarian,
+filter, melihat detail, mengubah, dan menghapus tiket sesuai ketentuan
+aplikasi.
+
+D. Detail Tiket dan Tanggapan Halaman detail menampilkan informasi
+pengaduan dan riwayat tanggapan. Pelapor dapat membaca balasan dari
+Petugas dan mengirim balasan pada tiket miliknya.
+
+E. Dashboard Petugas Dashboard Petugas menampilkan ringkasan seluruh
+tiket yang masuk. Halaman ini membantu Petugas memantau pengaduan dan
+status penanganannya.
+
+F. Halaman Pengelolaan Tiket Petugas Petugas dapat melihat dan mengelola
+semua tiket. Pencarian dapat dilakukan berdasarkan judul, kode tiket,
+dan nama Pelapor. Filter tersedia berdasarkan status, kategori, dan
+tanggal pembuatan.
+
+G. Halaman Tanggapan dan Kategori Petugas dapat menangani tiket baru
+atau balasan dari Pelapor, mengirim tanggapan, mengubah status tiket,
+serta mengelola kategori pengaduan.
+
+H. Halaman Profil Pelapor dan Petugas dapat melihat serta memperbarui
+informasi profil masing-masing.
+
+4.  PERBEDAAN AKSES BERDASARKAN PERAN
+
+Frontend menampilkan fitur sesuai peran pengguna yang sedang login.
+
+-   Pelapor hanya dapat melihat dan mengelola tiket miliknya sendiri.
+-   Petugas dapat melihat dan mengelola seluruh tiket.
+-   Pembuatan pengaduan disediakan untuk Pelapor.
+-   Kedua peran dapat mengakses fitur profil masing-masing.
+
+Pembatasan akses bukan hanya urusan tampilan frontend. Backend tetap
+bertanggung jawab memeriksa autentikasi dan hak akses agar pengguna
+tidak dapat mengakses data yang bukan menjadi kewenangannya.
+
+5.  STATUS TIKET PADA ANTARMUKA
+
+Aplikasi menggunakan empat status tiket:
+
+-   Baru (Open): pengaduan baru masuk dan belum diproses.
+-   Diproses (In Progress): pengaduan sedang ditangani.
+-   Selesai (Resolved): penanganan pengaduan telah diselesaikan.
+-   Ditutup (Closed): tiket telah ditutup.
+
+Status membantu pengguna memahami perkembangan pengaduan tanpa harus
+membaca seluruh riwayat tanggapan.
+
+6.  HUBUNGAN FRONTEND DAN BACKEND
+
+Alur umum penggunaan aplikasi adalah sebagai berikut:
+
+1.  Pengguna membuka aplikasi melalui browser.
+2.  Pengguna melakukan login atau registrasi sesuai perannya.
+3.  Laravel memproses permintaan melalui route dan controller.
+4.  Backend mengambil atau mengubah data yang diperlukan melalui model
+    dan database.
+5.  Data dikirimkan ke halaman Blade untuk ditampilkan.
+6.  Pengguna melakukan tindakan melalui tombol, tautan, formulir,
+    pencarian, atau filter.
+7.  Permintaan diproses kembali oleh backend, kemudian hasilnya
+    ditampilkan pada halaman.
+
+Dengan demikian, frontend bertanggung jawab pada penyajian informasi dan
+interaksi pengguna, sedangkan backend menangani proses aplikasi,
+validasi, hak akses, dan pengelolaan data.
+
+7.  STRUKTUR ASET FRONTEND
+
+Berdasarkan struktur standar project Laravel dan konfigurasi frontend
+pada repository, bagian yang perlu diperhatikan adalah:
+
+-   resources/views: tempat template halaman Blade.
+-   resources/css: tempat file sumber CSS.
+-   resources/js: tempat file JavaScript dan inisialisasi interaksi
+    frontend.
+-   public: tempat aset publik dan hasil build yang dapat diakses
+    browser.
+-   package.json: daftar dependensi JavaScript serta perintah
+    pengembangan dan build.
+-   vite.config.js: konfigurasi integrasi Vite dengan Laravel.
+
+Catatan: daftar di atas menjelaskan lokasi dan fungsi umum bagian
+frontend. Nama file dan subfolder spesifik sebaiknya dicocokkan kembali
+dengan isi repository pada saat pengembangan.
+
+8.  MENJALANKAN FRONTEND
+
+Pastikan dependensi project telah dipasang. Dari direktori utama
+repository, jalankan:
+
+npm install
+
+Untuk menjalankan proses pengembangan frontend:
+
+npm run dev
+
+Pada terminal terpisah, jalankan server Laravel:
+
+php artisan serve
+
+Kemudian buka alamat lokal aplikasi yang ditampilkan oleh Laravel,
+umumnya:
+
+http://127.0.0.1:8000
+
+Untuk membuat hasil build aset frontend:
+
+npm run build
+
+9.  KESIMPULAN
+
+Frontend aplikasi Helpdesk Pengaduan Layanan berfungsi sebagai antarmuka
+yang memudahkan Pelapor dan Petugas dalam menggunakan sistem pengaduan.
+Dengan dukungan Blade, Tailwind CSS, Alpine.js, dan Vite, halaman
+aplikasi dapat menampilkan informasi tiket serta menyediakan interaksi
+seperti pencarian, filter, pengisian formulir, dan pengiriman tanggapan.
+Frontend terhubung dengan backend Laravel yang mengatur proses bisnis,
+validasi, hak akses, dan penyimpanan data.
