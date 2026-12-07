@@ -52,13 +52,13 @@ return [
         'uncompromised' => ':Attribute ini pernah bocor di internet. Silakan pilih :attribute lain.',
     ],
     'present' => ':Attribute wajib ada.',
-    'regex' => 'Format :attribute tidak valid.',
+    'regex' => 'Format :attribute ini tidak valid.',
     'required' => ':Attribute wajib diisi.',
     'required_with' => ':Attribute wajib diisi jika :values diisi.',
     'same' => ':Attribute dan :other harus sama.',
     'string' => ':Attribute harus berupa teks.',
     'unique' => ':Attribute sudah digunakan.',
-    'url' => 'Format :attribute tidak valid.',
+    'url' => 'Format :attribute ini tidak valid.',
 
     'attributes' => [
         'subject' => 'judul',
